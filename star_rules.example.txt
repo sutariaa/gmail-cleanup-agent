@@ -1,0 +1,3 @@
+# Example: copy to star_rules.txt. Matching mail gets STARRED each run (never trashed).
+# One Gmail query per line.
+# subject:confirmation -promotions

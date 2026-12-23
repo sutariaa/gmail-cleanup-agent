@@ -1,0 +1,4 @@
+# Example: copy to trash_rules.txt and edit. Mail matching these lines is trashed on every run.
+# One Gmail query per line. Starred mail is never trashed.
+# from:noreply@marketing.example.com
+# subject:"you've been selected"

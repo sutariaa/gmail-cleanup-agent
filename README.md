@@ -45,6 +45,29 @@ All four scripts respect the same `EXCLUDED_SENDERS` list — Credit Karma mail 
    ```
    Omit `--account` to fall back to the default `gmail_token.json`.
 
+5. **Make it yours** (optional but recommended)
+   - Copy the example rule files and edit them for your own mail:
+     ```
+     cp trash_rules.example.txt trash_rules.txt
+     cp keep_rules.example.txt keep_rules.txt
+     cp star_rules.example.txt star_rules.txt
+     ```
+     These files stay local (git-ignored), so your sender lists are never committed.
+   - In `.env`, set `USER_NAME`, `USER_TITLE` and `LINKEDIN_URL`. Job-reply drafts use them. Leave them blank to omit your name and LinkedIn line.
+
+---
+
+## Daily schedule (macOS)
+
+`install_schedule.sh` installs a launchd job that runs `weekly_cleanup.sh` every day at 6 PM (or when the Mac wakes). Each run trashes junk on every account in `ACCOUNTS`, runs the deep clean, and sends standard replies to recruiter emails from the last 3 days. Emails that ask questions are held for you, never sent. AIUC threads are never replied to.
+
+```
+./install_schedule.sh              # install or reinstall
+./install_schedule.sh --uninstall  # remove
+```
+
+Logs go to `logs/`.
+
 ---
 
 ## Usage

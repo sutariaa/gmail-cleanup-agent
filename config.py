@@ -28,6 +28,11 @@ def get_anthropic_key() -> str:
 
 ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
 
+# Your profile, used in job-reply drafts (all optional; leave blank to omit)
+USER_NAME: str = os.getenv("USER_NAME", "")
+USER_TITLE: str = os.getenv("USER_TITLE", "")
+LINKEDIN_URL: str = os.getenv("LINKEDIN_URL", "")
+
 # Telegram (optional -- notifier.py prints a warning if missing)
 TELEGRAM_BOT_TOKEN: str = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID: str = os.getenv("TELEGRAM_CHAT_ID", "")

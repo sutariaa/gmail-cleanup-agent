@@ -1,14 +1,14 @@
 #!/bin/bash
 # install_schedule.sh
 # -------------------
-# Installs a launchd agent that runs weekly_cleanup.sh every Sunday at 6 PM.
-# If the Mac is asleep at that time, launchd runs the job as soon as it wakes.
-# (A Mac that is fully shut down skips that week.)
+# Installs a launchd agent that runs weekly_cleanup.sh every day at 6 PM
+# (cleanup on both accounts, then job-reply sends). If the Mac is asleep at
+# that time, launchd runs the job as soon as it wakes.
+# (A Mac that is fully shut down skips that day.)
 #
 # Usage:  ./install_schedule.sh              # install or reinstall
 #         ./install_schedule.sh --uninstall  # remove the schedule
 
-WEEKDAY=0   # 0 = Sunday
 HOUR=18
 MINUTE=0
 
@@ -44,8 +44,6 @@ cat > "$PLIST" <<EOF
     <string>$REPO</string>
     <key>StartCalendarInterval</key>
     <dict>
-        <key>Weekday</key>
-        <integer>$WEEKDAY</integer>
         <key>Hour</key>
         <integer>$HOUR</integer>
         <key>Minute</key>
@@ -60,4 +58,4 @@ cat > "$PLIST" <<EOF
 EOF
 
 launchctl bootstrap "$DOMAIN" "$PLIST" \
-    && echo "Installed $LABEL: weekday $WEEKDAY at $(printf '%02d:%02d' $HOUR $MINUTE), runs $REPO/weekly_cleanup.sh"
+    && echo "Installed $LABEL: daily at $(printf '%02d:%02d' $HOUR $MINUTE), runs $REPO/weekly_cleanup.sh"

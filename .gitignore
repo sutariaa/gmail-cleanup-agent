@@ -19,3 +19,8 @@ venv/
 
 # Scheduled-run logs
 logs/
+
+# Personal rule files (copy from the *.example.txt files)
+trash_rules.txt
+keep_rules.txt
+star_rules.txt

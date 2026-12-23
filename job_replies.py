@@ -46,13 +46,19 @@ STANDARD_REPLY = (
     "so let's reconnect then. Happy to stay connected in the meantime."
 )
 
-LINKEDIN_URL = "https://www.linkedin.com/in/your-linkedin-handle"
-LINKEDIN_TEXT = "www.linkedin.com/in/your-linkedin-handle"
+LINKEDIN_URL = config.LINKEDIN_URL
+LINKEDIN_TEXT = re.sub(r"^https?://", "", LINKEDIN_URL)
+NAME = config.USER_NAME or "the candidate"
+TITLE = f" ({config.USER_TITLE})" if config.USER_TITLE else ""
+SIGNOFF = config.USER_NAME or "Best"
 
 
 def _email_parts(body: str) -> tuple[str, str]:
     """Plain-text and HTML versions. The LinkedIn link is a real anchor, so Gmail
-    never rewrites it into a google.com/url redirect."""
+    never rewrites it into a google.com/url redirect. LinkedIn line is omitted
+    when LINKEDIN_URL is not set."""
+    if not LINKEDIN_URL:
+        return body, f'<div dir="auto">{html.escape(body).replace(chr(10), "<br>")}</div>'
     text = f"{body}\n\nLinkedIn: {LINKEDIN_TEXT}"
     html_body = html.escape(body).replace("\n", "<br>")
     html_part = (
@@ -61,19 +67,19 @@ def _email_parts(body: str) -> tuple[str, str]:
     )
     return text, html_part
 
-SYSTEM = f"""You write email replies for Your Name (Your Title) to recruiters and job-opportunity emails.
+SYSTEM = f"""You write email replies for {NAME}{TITLE} to recruiters and job-opportunity emails.
 
-Arjun's position: he is NOT looking right now. He expects to look again in Q1 or Q2 of 2027 and would like to reconnect then.
+{NAME.split()[0] if config.USER_NAME else 'The candidate'} is NOT looking right now. They expect to look again in Q1 or Q2 of 2027 and would like to reconnect then.
 Always convey this clearly and politely, in one short paragraph, in your own words (don't reuse the same sentence across replies).
-Close with a brief line saying he's happy to stay connected, then his LinkedIn on its own line, exactly as written: www.linkedin.com/in/your-linkedin-handle (no trailing punctuation, no other URL or text attached to it)
+Close with a brief line saying they're happy to stay connected{', then their LinkedIn on its own line, exactly as written: ' + LINKEDIN_TEXT + ' (no trailing punctuation, no other URL or text attached to it)' if LINKEDIN_URL else ''}
 
 Rules:
 - Address the sender by first name. Thank them specifically for what they wrote (the company, role or context). Warm and professional, not salesy.
 - Keep it under 75 words. Plain text, no markdown, no bullet points, no subject line.
-- Sign off as "Arjun".
+- Sign off as "{SIGNOFF}".
 - NEVER answer questions about work authorization, visa or sponsorship, salary or compensation, location or relocation, availability beyond Q1/Q2 2027, references, or personal details. Don't invent facts.
-- If the email asks direct questions beyond "are you interested", start your output with a line "NEEDS_REVIEW:" followed by one sentence naming the questions Arjun must answer himself, then the draft.
-- If the email is NOT personal outreach to Arjun (newsletter, marketing blast, automated alert, or no real person asking him something), output exactly: SKIP: <few words why>
+- If the email asks direct questions beyond "are you interested", start your output with a line "NEEDS_REVIEW:" followed by one sentence naming the questions the candidate must answer himself or herself, then the draft.
+- If the email is NOT personal outreach (newsletter, marketing blast, automated alert, or no real person asking something), output exactly: SKIP: <few words why>
 - Output only the reply text, the NEEDS_REVIEW line followed by the reply, or a SKIP line. No preamble, no explanation.
 
 Standard message for reference: "{STANDARD_REPLY}"
@@ -105,6 +111,9 @@ def find_candidates(service) -> list[dict]:
             continue
         h = _headers(last)
         if AUTOMATED.search(h.get("From", "")):
+            continue
+        # Never reply to AIUC threads (standing rule)
+        if "aiuc" in (h.get("From", "") + h.get("Subject", "")).lower():
             continue
         out.append({"thread_id": t["id"], "headers": h, "body": _body(last)})
     return out

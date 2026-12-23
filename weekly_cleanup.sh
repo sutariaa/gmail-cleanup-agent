@@ -32,6 +32,7 @@ for acct in "${ACCOUNTS[@]}"; do
     fi
     "$PY" -u bulk_trash.py --account "$acct" || failures="$failures $acct-bulk"
     "$PY" -u deep_clean.py --account "$acct" || failures="$failures $acct-deep"
+    "$PY" -u job_replies.py --account "$acct" --send || failures="$failures $acct-replies"
 done
 
 # Sum the "trashed N" totals printed by bulk_trash.py and deep_clean.py during this run

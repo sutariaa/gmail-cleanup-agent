@@ -1,0 +1,4 @@
+# Example: copy to keep_rules.txt. Mail matching these lines is NEVER trashed.
+# One Gmail query per line.
+# from:amex.com
+# subject:"flight confirmation"
